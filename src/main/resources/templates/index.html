@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Aguardiente Líder - Iniciar Sesión</title>
+    <style>
+        body { font-family: Arial; background: #f5f5f5; margin: 0; padding: 20px; }
+        .container { max-width: 500px; margin: 50px auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        h2 { text-align: center; color: #d35400; }
+        input { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ddd; border-radius: 5px; }
+        input.invalid { border-color: #dc3545; }
+        input.valid { border-color: #28a745; }
+        .error-message { color: #dc3545; font-size: 12px; margin-top: 5px; display: none; }
+        button { width: 100%; padding: 12px; background: #d35400; color: white; border: none; border-radius: 5px; font-size: 16px; cursor: pointer; }
+        button:disabled { background: #6c757d; cursor: not-allowed; }
+        .switch { text-align: center; margin-top: 15px; }
+        .switch a { color: #d35400; text-decoration: none; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>🍷 Aguardiente Líder</h2>
+
+    <div id="login-form">
+        <h3>Iniciar Sesión</h3>
+        <input type="email" id="login-email" placeholder="Email">
+        <input type="password" id="login-password" placeholder="Contraseña">
+        <button onclick="login()">Iniciar Sesión</button>
+        <div class="switch">
+            ¿No tienes cuenta? <a href="#" onclick="showRegister()">Regístrate</a>
+        </div>
+    </div>
+
+    <div id="register-form" style="display:none;">
+        <h3>Crear Cuenta</h3>
+
+        <input type="text" id="reg-nombre" placeholder="Nombre completo" onblur="validateNombre()">
+        <div class="error-message" id="nombre-error"></div>
+
+        <input type="email" id="reg-email" placeholder="Email (solo Gmail)" onblur="validateEmail()">
+        <div class="error-message" id="email-error"></div>
+
+        <input type="password" id="reg-password" placeholder="Contraseña (mínimo 6 caracteres)" onblur="validatePassword()">
+        <div class="error-message" id="password-error"></div>
+
+        <input type="text" id="reg-telefono" placeholder="Teléfono colombiano (ej: 3001234567)" onblur="validateTelefono()">
+        <div class="error-message" id="telefono-error"></div>
+
+        <input type="text" id="reg-direccion" placeholder="Dirección" onblur="validateDireccion()">
+        <div class="error-message" id="direccion-error"></div>
+
+        <button id="register-btn" onclick="registro()">Registrarse</button>
+        <div class="switch">
+            ¿Ya tienes cuenta? <a href="#" onclick="showLogin()">Inicia sesión</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Validación del nombre
+    function validateNombre() {
+        const nombreInput = document.getElementById('reg-nombre');
+        const errorDiv = document.getElementById('nombre-error');
+        const nombre = nombreInput.value.trim();
+
+        if (nombre === '') {
+            showError(nombreInput, errorDiv, 'El nombre es obligatorio');
+            return false;
+        }
+
+        if (!/^[a-zA-ZÀ-ÿ\s]+$/.test(nombre)) {
+            showError(nombreInput, errorDiv, 'El nombre solo puede contener letras y espacios');
+            return false;
+        }
+
+        const palabras = nombre.split(/\s+/);
+        if (palabras.length < 2) {
+            showError(nombreInput, errorDiv, 'El nombre debe contener al menos dos palabras');
+            return false;
+        }
+
+        for (let i = 0; i < palabras.length - 1; i++) {
+            if (palabras[i].toLowerCase() === palabras[i + 1].toLowerCase()) {
+                showError(nombreInput, errorDiv, 'No se permiten palabras repetidas consecutivas');
+                return false;
+            }
+        }
+
+        showSuccess(nombreInput, errorDiv);
+        return true;
+    }
+
+    // Validación del email
+    function validateEmail() {
+        const emailInput = document.getElementById('reg-email');
+        const errorDiv = document.getElementById('email-error');
+        const email = emailInput.value.trim();
+
+        if (email === '') {
+            showError(emailInput, errorDiv, 'El email es obligatorio');
+            return false;
+        }
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            showError(emailInput, errorDiv, 'El email debe ser válido');
+            return false;
+        }
+
+        if (!email.toLowerCase().endsWith('@gmail.com')) {
+            showError(emailInput, errorDiv, 'El email debe ser de Gmail (@gmail.com)');
+            return false;
+        }
+
+        showSuccess(emailInput, errorDiv);
+        return true;
+    }
+
+    // Validación de la contraseña
+    function validatePassword() {
+        const passwordInput = document.getElementById('reg-password');
+        const errorDiv = document.getElementById('password-error');
+        const password = passwordInput.value;
+
+        if (password === '') {
+            showError(passwordInput, errorDiv, 'La contraseña es obligatoria');
+            return false;
+        }
+
+        if (password.length < 6) {
+            showError(passwordInput, errorDiv, 'La contraseña debe tener al menos 6 caracteres');
+            return false;
+        }
+
+        showSuccess(passwordInput, errorDiv);
+        return true;
+    }
+
+    // Validación del teléfono
+    function validateTelefono() {
+        const telefonoInput = document.getElementById('reg-telefono');
+        const errorDiv = document.getElementById('telefono-error');
+        const telefono = telefonoInput.value.trim();
+
+        if (telefono === '') {
+            showError(telefonoInput, errorDiv, 'El teléfono es obligatorio');
+            return false;
+        }
+
+        if (!/^\d+$/.test(telefono)) {
+            showError(telefonoInput, errorDiv, 'El teléfono solo puede contener números');
+            return false;
+        }
+
+        if (telefono.length !== 10 || !telefono.startsWith('3')) {
+            showError(telefonoInput, errorDiv, 'Teléfono colombiano válido (10 dígitos, empieza con 3)');
+            return false;
+        }
+
+        showSuccess(telefonoInput, errorDiv);
+        return true;
+    }
+
+    // Validación de la dirección
+    function validateDireccion() {
+        const direccionInput = document.getElementById('reg-direccion');
+        const errorDiv = document.getElementById('direccion-error');
+        const direccion = direccionInput.value.trim();
+
+        if (direccion === '') {
+            showError(direccionInput, errorDiv, 'La dirección es obligatoria');
+            return false;
+        }
+
+        if (direccion.length < 5) {
+            showError(direccionInput, errorDiv, 'La dirección debe tener al menos 5 caracteres');
+            return false;
+        }
+
+        showSuccess(direccionInput, errorDiv);
+        return true;
+    }
+
+    // Mostrar error
+    function showError(input, errorDiv, message) {
+        input.classList.remove('valid');
+        input.classList.add('invalid');
+        errorDiv.textContent = message;
+        errorDiv.style.display = 'block';
+    }
+
+    // Mostrar éxito
+    function showSuccess(input, errorDiv) {
+        input.classList.remove('invalid');
+        input.classList.add('valid');
+        errorDiv.style.display = 'none';
+    }
+
+    // Funciones principales
+    function showLogin() {
+        document.getElementById('login-form').style.display = 'block';
+        document.getElementById('register-form').style.display = 'none';
+    }
+
+    function showRegister() {
+        document.getElementById('login-form').style.display = 'none';
+        document.getElementById('register-form').style.display = 'block';
+    }
+
+    function login() {
+        const email = document.getElementById('login-email').value;
+        const password = document.getElementById('login-password').value;
+
+        if (email === '' || password === '') {
+            alert('Por favor, completa todos los campos');
+            return;
+        }
+
+        fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+        })
+            .then(response => response.text())
+            .then(token => {
+                localStorage.setItem('token', token);
+                localStorage.setItem('email', email);
+                window.location.href = '/productos';
+            })
+            .catch(err => alert('Error al iniciar sesión'));
+    }
+
+    function registro() {
+        // Validar todos los campos antes de enviar
+        const isNombreValid = validateNombre();
+        const isEmailValid = validateEmail();
+        const isPasswordValid = validatePassword();
+        const isTelefonoValid = validateTelefono();
+        const isDireccionValid = validateDireccion();
+
+        if (!(isNombreValid && isEmailValid && isPasswordValid && isTelefonoValid && isDireccionValid)) {
+            alert('Por favor, corrige los errores antes de registrarte');
+            return;
+        }
+
+        const data = {
+            nombre: document.getElementById('reg-nombre').value,
+            email: document.getElementById('reg-email').value,
+            password: document.getElementById('reg-password').value,
+            telefono: document.getElementById('reg-telefono').value,
+            direccion: document.getElementById('reg-direccion').value,
+            rol: 'CLIENTE'
+        };
+
+        fetch('/api/auth/registro', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        })
+            .then(response => response.json())
+            .then(() => {
+                alert('Registro exitoso. Ahora inicia sesión.');
+                showLogin();
+            })
+            .catch(err => alert('Error al registrarse'));
+    }
+</script>
+</body>
+</html>

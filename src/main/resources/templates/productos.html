@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Aguardiente Líder - Productos</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f9f9f9;
+            margin: 0;
+            padding: 20px;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #d35400;
+        }
+        .header h1 {
+            color: #d35400;
+            margin: 0;
+        }
+        .cart-btn {
+            background: #28a745;
+            color: white;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        /* Letrero de promociones */
+        .marquee-container {
+            background: linear-gradient(135deg, #d35400 0%, #e67e22 100%);
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        .marquee {
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+            white-space: nowrap;
+            animation: scroll 20s linear infinite;
+        }
+        @keyframes scroll {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+
+        /* Contenedor de productos en grid 2x2 */
+        .product-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 25px rgba(0,0,0,0.2);
+        }
+
+        .product-image {
+            width: 250px;
+            height: 250px;
+            object-fit: contain;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            background: #f8f9fa;
+            padding: 20px;
+        }
+
+        .product-name {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            margin: 15px 0;
+        }
+
+        .product-price, .product-stock {
+            font-size: 18px;
+            color: #666;
+            margin: 12px 0;
+        }
+
+        .product-price {
+            color: #d35400;
+            font-weight: bold;
+            font-size: 22px;
+        }
+
+        .quantity-input {
+            width: 80px;
+            padding: 10px;
+            margin: 15px 0;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 16px;
+        }
+
+        .add-to-cart {
+            background: #d35400;
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 18px;
+            width: 100%;
+            margin-top: 15px;
+            transition: background 0.3s ease;
+        }
+
+        .add-to-cart:hover {
+            background: #b04500;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #d35400;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .page-title {
+            text-align: center;
+            margin-bottom: 40px;
+            color: #d35400;
+            font-size: 28px;
+        }
+    </style>
+</head>
+<body>
+<div class="header">
+    <h1>🍷 Aguardiente Líder Online</h1>
+    <a href="/carrito" class="cart-btn">Ver Carrito</a>
+</div>
+
+<!-- Letrero de promociones -->
+<div class="marquee-container">
+    <div class="marquee">
+        🥃 ¡PROMOCIONES ESPECIALES! 🥃 — 🥃 COMPRA 2 BOTELLAS DE 2L Y LLÉVATE 1 DE MEDIO LITRO GRATIS! 🥃 — 🥃 COMPRA 1 LITRO Y MEDIO + 1 LITRO Y LLÉVATE 1 MEDIO LITRO GRATIS! 🥃 — 🥃 ¡ENVÍO GRATIS EN TODOS TUS PEDIDOS! 🥃
+    </div>
+</div>
+
+<div class="page-title">Nuestras Presentaciones</div>
+
+<div class="product-grid">
+    <div th:each="producto : ${productos}" class="product-card">
+        <img th:src="@{/images/__${producto.presentacion}__.jpg}"
+             th:alt="${producto.nombre}"
+             class="product-image">
+        <div class="product-name" th:text="${producto.nombre}"></div>
+        <div class="product-price" th:text="${'$' + #numbers.formatDecimal(producto.precio, 1, 'DEFAULT', 0, 'DEFAULT')}"></div>
+        <div class="product-stock" th:text="${'Stock: ' + producto.stock}"></div>
+
+        <input type="number" th:id="${'cantidad-' + producto.id}" value="1" min="1"
+               th:max="${producto.stock}"
+               class="quantity-input">
+        <button type="button" class="add-to-cart"
+                th:onclick="|agregarAlCarrito(${producto.id})|">Agregar al carrito</button>
+    </div>
+</div>
+
+<div style="text-align: center; margin-top: 40px;">
+    <a href="/" class="back-link">← Volver al inicio</a>
+</div>
+
+<script>
+    function agregarAlCarrito(productoId) {
+        const cantidadInput = document.getElementById('cantidad-' + productoId);
+        const cantidad = cantidadInput.value;
+        let carrito = JSON.parse(localStorage.getItem('carrito') || '[]');
+
+        const existingItem = carrito.find(item => item.productoId === productoId);
+        if (existingItem) {
+            existingItem.cantidad = parseInt(existingItem.cantidad) + parseInt(cantidad);
+        } else {
+            carrito.push({ productoId: productoId, cantidad: parseInt(cantidad) });
+        }
+
+        localStorage.setItem('carrito', JSON.stringify(carrito));
+        alert('Producto agregado al carrito: ID ' + productoId + ', Cantidad: ' + cantidad);
+    }
+</script>
+</body>
+</html>
